@@ -24,6 +24,6 @@ ENV PATH="${CARGO_HOME}/bin:${PATH}"
 
 RUN rustup default stable
 RUN rustup component add clippy rustfmt
-RUN cargo install cargo-edit cargo-nextest --locked || true
+RUN cargo install cargo-edit bacon cargo-nextest --locked || true
 
 SHELL ["/bin/bash", "-lc"]
