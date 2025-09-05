@@ -16,7 +16,7 @@ RUN groupadd --gid ${USER_GID} vscode \
  && chown -R vscode:vscode /home/vscode
 
 USER vscode
-WORKDIR /workspace
+WORKDIR /workspaces
 
 ENV CARGO_HOME=/home/vscode/.cargo
 ENV RUSTUP_HOME=/home/vscode/.rustup
