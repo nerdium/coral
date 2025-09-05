@@ -1,0 +1,45 @@
+{
+    "name": "dave",
+
+    "build": {
+        "dockerfile": "Dockerfile",
+        "args": {
+            "USER_UID": "1000",
+            "USER_GID": "1000",
+            "RUST_VERSION": "1.89.0"
+        }
+    },
+
+    "remoteUser": "vscode",
+
+    // Cache cargo registry and git deps
+    "mounts": [
+        "source=dave-cargo-registry,target=/home/vscode/.cargo/registry,type=volume",
+        "source=dave-cargo-git,target=/home/vscode/.cargo/git,type=volume",
+        "source=dave-rustup,target=/home/vscode/.rustup,type=volume"
+    ],
+
+    "features": {},
+
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "rust-lang.rust-analyzer",
+                "vadimcn.vscode-lldb",
+                "serayuzgur.crates",
+                "tamasfe.even-better-toml",
+                "usernamehw.errorlens"
+            ],
+            "settings": {
+                "rust-analyzer.checkOnSave.command": "clippy",
+                "rust-analyzer.cargo.allTargets": true,
+                "editor.formatOnSave": true,
+                "[rust]": { "editor.defaultFormatter": "rust-lang.rust-analyzer" },
+                "lldb.displayFormat": "auto"
+            }
+        }
+    },
+
+    "runArgs": [],
+    "postCreateCommand": "/bin/bash .devcontainer/post-create.sh"
+}
