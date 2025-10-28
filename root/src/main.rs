@@ -1,6 +1,12 @@
-use shared::greeter::{
-    HelloReply, HelloRequest,
-    greeter_server::{Greeter, GreeterServer},
+use shared::{
+    greeter::{
+        HelloReply, HelloRequest,
+        greeter_server::{Greeter, GreeterServer},
+    },
+    layered::{
+        LayeredRouterService, layered_router_client::LayeredRouterClient,
+        layered_router_server::LayeredRouterServer,
+    },
 };
 use tonic::{Response, transport::Server};
 
@@ -23,12 +29,22 @@ impl Greeter for RootService {
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let addr = "[::1]:50051".parse()?;
-    let root_service = RootService;
+    // let addr = "[::1]:50051".parse()?;
+    // let root_service = RootService;
 
+    // Server::builder()
+    //     .add_service(GreeterServer::new(root_service))
+    //     .serve(addr)
+    //     .await?;
+
+    let client_addr = "http://[::1]:50052";
+    let router_client = LayeredRouterClient::connect(client_addr).await?;
+    let router_service = LayeredRouterService::new(router_client);
+
+    let server_addr = "[::1]:50051";
     Server::builder()
-        .add_service(GreeterServer::new(root_service))
-        .serve(addr)
+        .add_service(LayeredRouterServer::new(router_service))
+        .serve(server_addr.parse()?)
         .await?;
 
     Ok(())

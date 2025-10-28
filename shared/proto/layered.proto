@@ -1,0 +1,19 @@
+syntax = "proto3";
+package layered;
+
+service LayeredRouter {
+    rpc Route(LayerEnvelope) returns (RouteResult);
+}
+
+message LayerEnvelope {
+    string target = 1;
+    string operation = 2;
+    oneof payload {
+        LayerEnvelope next_layer = 3;
+        string final = 4;
+    }
+}
+
+message RouteResult {
+    string message = 1;
+}

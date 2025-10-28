@@ -1,17 +1,15 @@
-use shared::greeter::{HelloRequest, greeter_client::GreeterClient};
+use shared::layered::{LayeredRouterService, layered_router_server::LayeredRouterServer};
+use tonic::transport::Server;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let addr = "http://[::1]:50051";
-    let mut client = GreeterClient::connect(addr).await?;
+    let router_service = LayeredRouterService::empty();
 
-    let response = client
-        .say_hello(HelloRequest {
-            name: String::from("ben"),
-        })
+    let server_addr = "[::1]:50052";
+    Server::builder()
+        .add_service(LayeredRouterServer::new(router_service))
+        .serve(server_addr.parse()?)
         .await?;
-
-    println!("Response: {}", response.into_inner().message);
 
     Ok(())
 }

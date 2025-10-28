@@ -1,0 +1,21 @@
+{
+    "workbench.colorCustomizations": {
+        "folderPathColor.custom1": "#BB5D7D",
+        "folderPathColor.custom2": "#597BC0",
+        "folderPathColor.custom3": "#8CB167"
+    },
+    "folder-path-color.folders": [
+        {
+            "path": "polyp",
+            "color": "custom1"
+        },
+        {
+            "path": "root",
+            "color": "custom2"
+        },
+        {
+            "path": "shared",
+            "color": "custom3"
+        }
+    ]
+}
