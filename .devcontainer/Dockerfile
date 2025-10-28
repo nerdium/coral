@@ -3,9 +3,10 @@ FROM rust:${RUST_VERSION}
 
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        build-essential pkg-config libssl-dev libsqlite3-dev \
-        curl ca-certificates git \
-        gdb lldb \
+       build-essential pkg-config \
+       curl ca-certificates git \
+       lldb \
+       protobuf-compiler \
  && rm -rf /var/lib/apt/lists/*
 
 ARG USER_UID=1000

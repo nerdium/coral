@@ -1,9 +1,14 @@
-[package]
-name = "dave"
-version = "0.1.0"
-edition = "2024"
+[workspace]
+resolver = "3"
+members = ["shared", "root", "polyp"]
 
-[dependencies]
-indexmap = "2.11.0"
-serde = { version = "1.0.219", features = ["derive"] }
-thiserror = "2.0.16"
+[workspace.dependencies]
+prost = "0.14.1"
+tonic = "0.14.2"
+tonic-prost = "0.14.2"
+
+# async-stream = "0.3.6"
+# sha2 = "0.10.9"
+# tokio = { version = "1.47.1", features = ["macros", "rt-multi-thread", "fs"] }
+# tokio-stream = "0.1.17"
+# uuid = { version = "1.18.1", features = ["v4"] }

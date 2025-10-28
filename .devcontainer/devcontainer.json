@@ -1,5 +1,5 @@
 {
-    "name": "dave",
+    "name": "scheduler",
     "build": {
         "dockerfile": "Dockerfile",
         "args": {
@@ -11,9 +11,9 @@
     "remoteUser": "vscode",
     // Cache cargo registry and git deps
     "mounts": [
-        "source=dave-cargo-registry,target=/home/vscode/.cargo/registry,type=volume",
-        "source=dave-cargo-git,target=/home/vscode/.cargo/git,type=volume",
-        "source=dave-rustup,target=/home/vscode/.rustup,type=volume"
+        "source=scheduler-cargo-registry,target=/home/vscode/.cargo/registry,type=volume",
+        "source=scheduler-cargo-git,target=/home/vscode/.cargo/git,type=volume",
+        "source=scheduler-rustup,target=/home/vscode/.rustup,type=volume"
     ],
     "features": {
         "ghcr.io/devcontainers/features/common-utils:2": {
@@ -40,6 +40,8 @@
             }
         }
     },
-    "runArgs": [],
+    "runArgs": [
+        "--network=host"
+    ],
     "postCreateCommand": "/bin/bash .devcontainer/post-create.sh"
 }
