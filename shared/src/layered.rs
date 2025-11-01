@@ -1,8 +1,7 @@
 use tonic::transport::Channel;
 
 use crate::layered::{
-    layer_envelope::Payload, layered_router_client::LayeredRouterClient,
-    layered_router_server::LayeredRouter,
+    layered_router_client::LayeredRouterClient, layered_router_server::LayeredRouter,
 };
 
 tonic::include_proto!("layered");
@@ -32,23 +31,32 @@ impl LayeredRouter for LayeredRouterService {
         &self,
         request: tonic::Request<LayerEnvelope>,
     ) -> tonic::Result<tonic::Response<RouteResult>> {
-        if let Some(client) = &self.router_client {
-            let response = client
-                .clone()
-                .route(LayerEnvelope {
-                    target: String::from("test"),
-                    operation: String::from("combine"),
-                    payload: Some(Payload::Final(String::from("text"))),
-                })
-                .await?;
+        let mut layer = request.into_inner();
 
-            Ok(tonic::Response::new(RouteResult {
-                message: String::from("teed"),
-            }))
-        } else {
-            Ok(tonic::Response::new(RouteResult {
-                message: String::from("hello"),
-            }))
+        println!("Request: {:?}", layer);
+
+        if let Some(client) = &self.router_client {
+            let mut client = client.clone();
+
+            if let Some(next_layer_boxed) = layer.next_layer.take() {
+                let next_layer = *next_layer_boxed;
+
+                let response = client
+                    .route(tonic::Request::new(next_layer))
+                    .await?
+                    .into_inner();
+
+                // append response text to current layer
+                layer.text.push_str(response.message.as_str());
+
+                return Ok(tonic::Response::new(RouteResult {
+                    message: layer.text,
+                }));
+            }
         }
+
+        Ok(tonic::Response::new(RouteResult {
+            message: layer.text,
+        }))
     }
 }

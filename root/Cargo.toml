@@ -10,4 +10,8 @@ prost.workspace = true
 tonic.workspace = true
 tonic-prost.workspace = true
 
-tokio = { version = "1.48.0", features = ["macros", "rt-multi-thread"] }
+tokio = { version = "1.48.0", features = [
+    "macros",
+    "rt-multi-thread",
+    "parking_lot",
+] }

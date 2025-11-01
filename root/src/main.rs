@@ -1,49 +1,29 @@
+pub mod control;
+pub mod discovery;
+
 use shared::{
-    greeter::{
-        HelloReply, HelloRequest,
-        greeter_server::{Greeter, GreeterServer},
-    },
-    layered::{
-        LayeredRouterService, layered_router_client::LayeredRouterClient,
-        layered_router_server::LayeredRouterServer,
-    },
+    control::controller_server::ControllerServer,
+    layered::{LayeredRouterService, layered_router_server::LayeredRouterServer},
 };
-use tonic::{Response, transport::Server};
+use tonic::transport::Server;
 
-#[derive(Debug, Default)]
-pub struct RootService;
-
-#[tonic::async_trait]
-impl Greeter for RootService {
-    async fn say_hello(
-        &self,
-        request: tonic::Request<HelloRequest>,
-    ) -> tonic::Result<tonic::Response<HelloReply>> {
-        let response = HelloReply {
-            message: format!("Hello {}!", request.into_inner().name),
-        };
-
-        Ok(Response::new(response))
-    }
-}
+use crate::{control::RootService, discovery::DiscoveryServer};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // let addr = "[::1]:50051".parse()?;
-    // let root_service = RootService;
-
-    // Server::builder()
-    //     .add_service(GreeterServer::new(root_service))
-    //     .serve(addr)
-    //     .await?;
-
-    let client_addr = "http://[::1]:50052";
-    let router_client = LayeredRouterClient::connect(client_addr).await?;
-    let router_service = LayeredRouterService::new(router_client);
+    let router_service = LayeredRouterService::empty();
+    let root_service = RootService::default();
 
     let server_addr = "[::1]:50051";
+
+    let mut discovery_server = DiscoveryServer::new(server_addr.into(), 50052);
+    tokio::spawn(async move {
+        let _ = discovery_server.host("0.0.0.0:9999").await;
+    });
+
     Server::builder()
         .add_service(LayeredRouterServer::new(router_service))
+        .add_service(ControllerServer::new(root_service))
         .serve(server_addr.parse()?)
         .await?;
 

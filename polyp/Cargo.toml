@@ -11,3 +11,4 @@ tonic.workspace = true
 tonic-prost.workspace = true
 
 tokio = { version = "1.48.0", features = ["macros", "rt-multi-thread"] }
+thiserror = "2.0.17"

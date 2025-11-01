@@ -1,0 +1,20 @@
+syntax = "proto3";
+package control;
+
+service Controller {
+    rpc ConnectRouter(ConnectRequest) returns (ConnectResult);
+}
+
+message ConnectRequest {
+    string service_address = 1;
+}
+
+message ConnectResult {
+    bool success = 1;
+    string message = 2;
+    optional Clients clients = 3;
+}
+
+message Clients {
+    repeated string addresses = 1;
+}

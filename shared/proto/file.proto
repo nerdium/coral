@@ -1,0 +1,30 @@
+syntax = "proto3";
+package file;
+
+service FileService {
+    rpc Upload (stream FileChunk) returns (UploadAck);
+    rpc Download (DownloadReq) returns (stream FileChunk);
+}
+
+message FileHeader {
+    string filename = 1;
+    string mime = 2;
+    uint64 size = 3;
+    bytes sha256 = 4;
+}
+
+message FileChunk {
+    oneof payload {
+        FileHeader header = 1;
+        bytes data = 2;
+    }
+}
+
+message UploadAck {
+    string id = 1;
+    uint64 bytes_received = 2;
+}
+
+message DownloadReq {
+    string id = 1;
+}

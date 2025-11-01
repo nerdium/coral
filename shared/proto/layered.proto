@@ -7,11 +7,8 @@ service LayeredRouter {
 
 message LayerEnvelope {
     string target = 1;
-    string operation = 2;
-    oneof payload {
-        LayerEnvelope next_layer = 3;
-        string final = 4;
-    }
+    string text = 2;
+    optional LayerEnvelope next_layer = 3;
 }
 
 message RouteResult {
